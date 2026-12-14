@@ -49,6 +49,8 @@ reports/docs/doc-pair-lens.md
 | `table-count-mismatch` | warning | Table count differs. |
 | `link-count-mismatch` | warning | Non-pair link count differs. |
 
+Fenced examples count as one code block each. To show a Markdown snippet that contains triple backticks, wrap it in four backticks or in tildes (`~~~`). Headings, tables, and links inside the example stay out of the document counts.
+
 ## Why Structure, Not Text?
 
 Translation quality needs a human or a language model. Structure drift is simpler and often more urgent: if a whole section is missing, the target doc is stale regardless of wording.

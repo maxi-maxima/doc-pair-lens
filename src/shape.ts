@@ -5,21 +5,25 @@ export function extractShape(file: string, markdown: string): MarkdownShape {
   const codeBlocks: MarkdownShape["codeBlocks"] = [];
   const links = new Set<string>();
   let tables = 0;
-  let inFence = false;
+  let fence: string | undefined;
   let tableOpen = false;
 
   const lines = markdown.split(/\r?\n/);
   lines.forEach((line, index) => {
-    const fenceMatch = /^```([A-Za-z0-9_-]*)/.exec(line.trim());
-    if (fenceMatch) {
-      if (!inFence) {
-        codeBlocks.push({ lang: fenceMatch[1] || "", line: index + 1 });
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      // Only the same marker, at least as long and alone on the line, closes a fence.
+      if (fenceMatch && fenceMatch[1].startsWith(fence) && fenceMatch[2].trim() === "") {
+        fence = undefined;
       }
-      inFence = !inFence;
       return;
     }
 
-    if (inFence) {
+    if (fenceMatch && (fenceMatch[1][0] === "~" || !fenceMatch[2].includes("`"))) {
+      fence = fenceMatch[1];
+      tableOpen = false;
+      const lang = fenceMatch[2].trim().split(/\s+/, 1)[0];
+      codeBlocks.push({ lang, line: index + 1 });
       return;
     }
 
